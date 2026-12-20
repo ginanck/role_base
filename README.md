@@ -81,60 +81,60 @@ ansible-galaxy install -r meta/install_requirements.yml
 
 | Var | Type | Value |
 |-----|------|-------|
-| [base_additional_packages](defaults/main.yml#L114) | list |  |
+| [base_additional_packages](defaults/main.yml#L126) | list |  |
 | [base_apply_kernel_patches](defaults/main.yml#L27) | bool | `True` |
 | [base_apply_os_patches](defaults/main.yml#L26) | bool | `True` |
 | [base_apply_security_patches](defaults/main.yml#L28) | bool | `True` |
 | [base_ca_install_enabled](defaults/main.yml#L11) | bool |  |
 | [base_ca_script_url](defaults/main.yml#L12) | str | `http://ca.internal.guru/scripts/install-linux.sh` |
-| [base_chrony_config](defaults/main.yml#L119) | dict |  |
-| [base_chrony_config.authselectmode](defaults/main.yml#L138) | str | `require` |
-| [base_chrony_config.driftfile](defaults/main.yml#L128) | str | `/var/lib/chrony/drift` |
-| [base_chrony_config.hwtimestamp](defaults/main.yml#L131) | str | `*` |
-| [base_chrony_config.keyfile](defaults/main.yml#L139) | str | `/etc/chrony.keys` |
-| [base_chrony_config.leapsecmode](defaults/main.yml#L141) | str | `slew` |
-| [base_chrony_config.leapsectz](defaults/main.yml#L142) | str | `right/UTC` |
-| [base_chrony_config.local](defaults/main.yml#L136) | dict |  |
-| [base_chrony_config.local.stratum](defaults/main.yml#L137) | int | `10` |
-| [base_chrony_config.log](defaults/main.yml#L144) | dict |  |
-| [base_chrony_config.log.measurements](defaults/main.yml#L145) | bool | `True` |
-| [base_chrony_config.log.statistics](defaults/main.yml#L146) | bool | `True` |
-| [base_chrony_config.log.tracking](defaults/main.yml#L147) | bool | `True` |
-| [base_chrony_config.logdir](defaults/main.yml#L143) | str | `/var/log/chrony` |
-| [base_chrony_config.makestep](defaults/main.yml#L129) | str | `1.0 3` |
-| [base_chrony_config.minsources](defaults/main.yml#L132) | int | `2` |
-| [base_chrony_config.ntsdumpdir](defaults/main.yml#L140) | str | `/var/lib/chrony` |
-| [base_chrony_config.rtcsync](defaults/main.yml#L130) | bool | `True` |
-| [base_chrony_config.server](defaults/main.yml#L120) | dict |  |
-| [base_chrony_config.server.name](defaults/main.yml#L122) | list |  |
-| [base_chrony_config.server.name.0](defaults/main.yml#L123) | str | `0.fi.pool.ntp.org` |
-| [base_chrony_config.server.name.1](defaults/main.yml#L124) | str | `1.fi.pool.ntp.org` |
-| [base_chrony_config.server.name.2](defaults/main.yml#L125) | str | `2.fi.pool.ntp.org` |
-| [base_chrony_config.server.name.3](defaults/main.yml#L126) | str | `3.fi.pool.ntp.org` |
-| [base_chrony_config.server.param](defaults/main.yml#L121) | str | `iburst` |
-| [base_chrony_config.sourcedir](defaults/main.yml#L127) | str | `/run/chrony-dhcp` |
-| [base_chrony_keys](defaults/main.yml#L118) | list |  |
+| [base_chrony_config](defaults/main.yml#L131) | dict |  |
+| [base_chrony_config.authselectmode](defaults/main.yml#L150) | str | `require` |
+| [base_chrony_config.driftfile](defaults/main.yml#L140) | str | `/var/lib/chrony/drift` |
+| [base_chrony_config.hwtimestamp](defaults/main.yml#L143) | str | `*` |
+| [base_chrony_config.keyfile](defaults/main.yml#L151) | str | `/etc/chrony.keys` |
+| [base_chrony_config.leapsecmode](defaults/main.yml#L153) | str | `slew` |
+| [base_chrony_config.leapsectz](defaults/main.yml#L154) | str | `right/UTC` |
+| [base_chrony_config.local](defaults/main.yml#L148) | dict |  |
+| [base_chrony_config.local.stratum](defaults/main.yml#L149) | int | `10` |
+| [base_chrony_config.log](defaults/main.yml#L156) | dict |  |
+| [base_chrony_config.log.measurements](defaults/main.yml#L157) | bool | `True` |
+| [base_chrony_config.log.statistics](defaults/main.yml#L158) | bool | `True` |
+| [base_chrony_config.log.tracking](defaults/main.yml#L159) | bool | `True` |
+| [base_chrony_config.logdir](defaults/main.yml#L155) | str | `/var/log/chrony` |
+| [base_chrony_config.makestep](defaults/main.yml#L141) | str | `1.0 3` |
+| [base_chrony_config.minsources](defaults/main.yml#L144) | int | `2` |
+| [base_chrony_config.ntsdumpdir](defaults/main.yml#L152) | str | `/var/lib/chrony` |
+| [base_chrony_config.rtcsync](defaults/main.yml#L142) | bool | `True` |
+| [base_chrony_config.server](defaults/main.yml#L132) | dict |  |
+| [base_chrony_config.server.name](defaults/main.yml#L134) | list |  |
+| [base_chrony_config.server.name.0](defaults/main.yml#L135) | str | `0.fi.pool.ntp.org` |
+| [base_chrony_config.server.name.1](defaults/main.yml#L136) | str | `1.fi.pool.ntp.org` |
+| [base_chrony_config.server.name.2](defaults/main.yml#L137) | str | `2.fi.pool.ntp.org` |
+| [base_chrony_config.server.name.3](defaults/main.yml#L138) | str | `3.fi.pool.ntp.org` |
+| [base_chrony_config.server.param](defaults/main.yml#L133) | str | `iburst` |
+| [base_chrony_config.sourcedir](defaults/main.yml#L139) | str | `/run/chrony-dhcp` |
+| [base_chrony_keys](defaults/main.yml#L130) | list |  |
 | [base_configure_cloud_init](defaults/main.yml#L16) | bool |  |
-| [base_default_packages](defaults/main.yml#L100) | list |  |
-| [base_default_packages.0](defaults/main.yml#L101) | str | `vim` |
-| [base_default_packages.1](defaults/main.yml#L102) | str | `net-tools` |
-| [base_default_packages.10](defaults/main.yml#L111) | str | `lvm2` |
-| [base_default_packages.11](defaults/main.yml#L112) | str | `git` |
-| [base_default_packages.2](defaults/main.yml#L103) | str | `tar` |
-| [base_default_packages.3](defaults/main.yml#L104) | str | `unzip` |
-| [base_default_packages.4](defaults/main.yml#L105) | str | `gzip` |
-| [base_default_packages.5](defaults/main.yml#L106) | str | `telnet` |
-| [base_default_packages.6](defaults/main.yml#L107) | str | `chrony` |
-| [base_default_packages.7](defaults/main.yml#L108) | str | `wget` |
-| [base_default_packages.8](defaults/main.yml#L109) | str | `curl` |
-| [base_default_packages.9](defaults/main.yml#L110) | str | `llvm` |
+| [base_default_packages](defaults/main.yml#L112) | list |  |
+| [base_default_packages.0](defaults/main.yml#L113) | str | `vim` |
+| [base_default_packages.1](defaults/main.yml#L114) | str | `net-tools` |
+| [base_default_packages.10](defaults/main.yml#L123) | str | `lvm2` |
+| [base_default_packages.11](defaults/main.yml#L124) | str | `git` |
+| [base_default_packages.2](defaults/main.yml#L115) | str | `tar` |
+| [base_default_packages.3](defaults/main.yml#L116) | str | `unzip` |
+| [base_default_packages.4](defaults/main.yml#L117) | str | `gzip` |
+| [base_default_packages.5](defaults/main.yml#L118) | str | `telnet` |
+| [base_default_packages.6](defaults/main.yml#L119) | str | `chrony` |
+| [base_default_packages.7](defaults/main.yml#L120) | str | `wget` |
+| [base_default_packages.8](defaults/main.yml#L121) | str | `curl` |
+| [base_default_packages.9](defaults/main.yml#L122) | str | `llvm` |
 | [base_disable_gpg_check](defaults/main.yml#L32) | bool | `True` |
 | [base_domain](defaults/main.yml#L4) | str | `internal.guru` |
 | [base_groups](defaults/main.yml#L75) | list |  |
 | [base_hostname](defaults/main.yml#L5) | str |  |
 | [base_hostname_configured](defaults/main.yml#L6) | bool | `True` |
 | [base_hostname_entries](defaults/main.yml#L41) | list |  |
-| [base_lvm_disks](defaults/main.yml#L150) | list |  |
+| [base_lvm_disks](defaults/main.yml#L162) | list |  |
 | [base_reboot_after_patches](defaults/main.yml#L30) | bool |  |
 | [base_reboot_timeout](defaults/main.yml#L31) | int | `600` |
 | [base_resolv_conf_managed](defaults/main.yml#L52) | bool |  |
@@ -152,9 +152,9 @@ ansible-galaxy install -r meta/install_requirements.yml
 | [base_swap_enabled](defaults/main.yml#L21) | bool |  |
 | [base_swap_file](defaults/main.yml#L22) | str | `/swapfile` |
 | [base_swap_size_mb](defaults/main.yml#L23) | str | `2048` |
-| [base_timezone](defaults/main.yml#L117) | str | `Etc/UTC` |
-| [base_users](defaults/main.yml#L96) | list |  |
-| [base_users_sudoers_dir](defaults/main.yml#L97) | str | `/etc/sudoers.d` |
+| [base_timezone](defaults/main.yml#L129) | str | `Etc/UTC` |
+| [base_users](defaults/main.yml#L108) | list |  |
+| [base_users_sudoers_dir](defaults/main.yml#L109) | str | `/etc/sudoers.d` |
 
 
 
@@ -241,6 +241,7 @@ This role performs the following tasks:
 | [Manage sudo rights for present users](tasks/users.yml#L) | ansible.builtin.template | Yes | N/A |
 | [Remove sudoers drop-ins for removed users](tasks/users.yml#L) | ansible.builtin.file | Yes | N/A |
 | [Manage SSH authorized keys for present users](tasks/users.yml#L) | ansible.posix.authorized_key | Yes | N/A |
+| [Warn when a present user has no authorized keys](tasks/users.yml#L) | ansible.builtin.debug | Yes | N/A |
 
 
 

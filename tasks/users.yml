@@ -1,5 +1,9 @@
 ---
 # Declarative group + user management (add/remove, sudo, ssh keys). Idempotent.
+#
+# base_groups / base_users are lists described in defaults/main.yml. Users also
+# support full control: uid, primary group, home dir, gecos, password policy,
+# append-vs-replace groups, and exclusive SSH authorized_keys.
 
 - name: Manage groups
   ansible.builtin.group:
@@ -15,11 +19,17 @@
   ansible.builtin.user:
     name: "{{ item.name }}"
     state: "{{ item.state | default('present') }}"
-    shell: "{{ item.shell | default('/bin/bash') }}"
+    uid: "{{ item.uid | default(omit) }}"
+    group: "{{ item.group | default(omit) }}"
     groups: "{{ item.groups | default(omit) }}"
-    system: "{{ item.system | default(false) }}"
+    append: "{{ item.append | default(false) }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    home: "{{ item.home | default(omit) }}"
     create_home: "{{ item.create_home | default(true) }}"
+    comment: "{{ item.comment | default(omit) }}"
+    system: "{{ item.system | default(false) }}"
     password: "{{ item.password | default(omit) }}"
+    update_password: "{{ item.update_password | default('always') }}"
   loop: "{{ base_users }}"
   loop_control:
     label: "{{ item.name }} ({{ item.state | default('present') }})"
@@ -56,9 +66,26 @@
     user: "{{ item.0.name }}"
     key: "{{ item.1 }}"
     state: present
+    # Exclusive: removes any key not listed here, so removing a key from
+    # base_users also revokes it. Controlled per user via ssh_keys_exclusive
+    # (default true); set false to append-only without touching other keys.
+    exclusive: "{{ item.0.ssh_keys_exclusive | default(true) }}"
   loop: "{{ base_users | subelements('ssh_authorized_keys', skip_missing=true) }}"
   loop_control:
     label: "{{ item.0.name }}"
   when:
     - item.0.state | default('present') == 'present'
   no_log: true
+
+- name: Warn when a present user has no authorized keys
+  ansible.builtin.debug:
+    msg: >-
+      User {{ item.name }} has no ssh_authorized_keys. Its existing keys are
+      left as-is; to revoke all keys, set state=absent or add an explicit empty
+      cleanup task.
+  loop: "{{ base_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - item.state | default('present') == 'present'
+    - item.ssh_authorized_keys is not defined or (item.ssh_authorized_keys | length) == 0

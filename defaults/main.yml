@@ -77,17 +77,29 @@ base_groups: []
 # Users (declarative). Each entry:
 #   name                (required) unique username
 #   state               present | absent   (absent removes the user)
+#   uid                 optional numeric UID
+#   group               primary group name
+#   groups              extra groups (comma string or list)
+#   append              add to groups instead of replacing (default false)
 #   shell               login shell (default /bin/bash)
-#   groups              extra groups
-#   sudo                sudoers line; omit = no sudo
-#   system              system account (default false)
+#   home                home dir path (defaults to /home/<name>)
 #   create_home         create home dir (default true)
-#   ssh_authorized_keys list of public keys
+#   comment             GECOS / descriptive comment
+#   system              system account (default false)
+#   password            password hash (vault); update_password controls timing
+#   update_password     on_create | always (default always)
+#   sudo                sudoers line; omit = no sudo
+#   ssh_authorized_keys list of public keys (exclusive: unlisted keys are removed)
+#   ssh_keys_exclusive  bool (default true): false = append-only, leave other keys
 #
 # Example (put the real list in group_vars/host_vars, not here):
 # base_users:
 #   - name: gkorkmaz
+#     uid: 1001
+#     group: gkorkmaz
 #     groups: sudo
+#     append: true
+#     comment: "Gorkem Korkmaz"
 #     sudo: "ALL=(ALL) NOPASSWD:ALL"
 #     ssh_authorized_keys:
 #       - "ssh-ed25519 AAAAC3... gkorkmaz"
