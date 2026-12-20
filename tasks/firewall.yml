@@ -14,7 +14,7 @@
     enabled: false
     masked: true  # Adding masking for extra protection
   failed_when: false
-  when: ansible_os_family == 'RedHat'
+  when: ansible_facts['os_family'] == 'RedHat'
 
 - name: Stop and disable ufw service
   ansible.builtin.systemd:
@@ -23,4 +23,4 @@
     enabled: false
     masked: true  # Adding masking for extra protection
   failed_when: false
-  when: ansible_os_family == 'Debian'
+  when: ansible_facts['os_family'] == 'Debian'

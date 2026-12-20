@@ -29,7 +29,7 @@
     owner: root
     group: root
     mode: "0755"
-  when: ansible_virtualization_type in ['container', 'docker']
+  when: ansible_facts['virtualization_type'] in ['container', 'docker']
 
 - name: Force -x option for chrony in containers (Ubuntu 20.04 workaround)
   ansible.builtin.copy:
@@ -41,12 +41,12 @@
     owner: root
     group: root
     mode: "0644"
-  when: ansible_virtualization_type in ['container', 'docker']
+  when: ansible_facts['virtualization_type'] in ['container', 'docker']
 
 - name: Reload systemd daemon
   ansible.builtin.systemd:
     daemon_reload: true
-  when: ansible_virtualization_type in ['container', 'docker']
+  when: ansible_facts['virtualization_type'] in ['container', 'docker']
 
 - name: Start chrony
   ansible.builtin.systemd:
@@ -54,4 +54,4 @@
     state: started
     enabled: true
     daemon_reload: true
-  when: ansible_virtualization_type not in ['container', 'docker']
+  when: ansible_facts['virtualization_type'] not in ['container', 'docker']

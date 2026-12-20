@@ -26,7 +26,7 @@
   ansible.builtin.stat:
     path: /etc/init.d/apparmor
   register: apparmor_init
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: Disable AppArmor (if installed on Debian/Ubuntu)
   ansible.builtin.service:
@@ -34,5 +34,5 @@
     state: stopped
     enabled: false
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
     - apparmor_init.stat.exists

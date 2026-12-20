@@ -2,7 +2,7 @@
 # tasks file for role_base
 
 - name: Include Base Vars
-  ansible.builtin.include_vars: "{{ ansible_os_family }}.yml"
+  ansible.builtin.include_vars: "{{ ansible_facts['os_family'] }}.yml"
 
 - name: Install Prerequisite Packages
   ansible.builtin.include_tasks: "package/{{ ansible_pkg_mgr }}.yml"
@@ -13,7 +13,7 @@
 
 - name: Setup Epel-Repo
   ansible.builtin.include_tasks: epel/RedHat.yml
-  when: ansible_os_family in ['RedHat']
+  when: ansible_facts['os_family'] in ['RedHat']
 
 - name: Install CA Certificate
   ansible.builtin.include_tasks: certificate.yml

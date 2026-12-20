@@ -23,7 +23,7 @@
     group: root
     mode: '0644'
     backup: true
-  when: ansible_distribution == "Debian"
+  when: ansible_facts['distribution'] == "Debian"
 
 - name: Create security-only sources list for Ubuntu
   ansible.builtin.template:
@@ -33,7 +33,7 @@
     group: root
     mode: '0644'
     backup: true
-  when: ansible_distribution == "Ubuntu"
+  when: ansible_facts['distribution'] == "Ubuntu"
 
 - name: Update package cache with security sources
   ansible.builtin.apt:
@@ -45,7 +45,7 @@
     update_cache: true
     cache_valid_time: 0
     install_recommends: false
-  when: ansible_distribution == "Debian"
+  when: ansible_facts['distribution'] == "Debian"
   register: debian_security_update_result
 
 - name: Apply security updates for Ubuntu systems
@@ -54,7 +54,7 @@
     update_cache: true
     cache_valid_time: 0
     install_recommends: false
-  when: ansible_distribution == "Ubuntu"
+  when: ansible_facts['distribution'] == "Ubuntu"
   register: ubuntu_security_update_result
 
 - name: Remove unused packages after security updates
@@ -67,5 +67,5 @@
   ansible.builtin.debug:
     msg: |
       Security updates applied using apt-sources method.
-      Distribution: {{ ansible_distribution }}
+      Distribution: {{ ansible_facts['distribution'] }}
       Updates applied: {{ (debian_security_update_result.changed | default(false)) or (ubuntu_security_update_result.changed | default(false)) }}

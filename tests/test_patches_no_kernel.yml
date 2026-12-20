@@ -33,7 +33,7 @@
     - name: Display system information after patching
       ansible.builtin.debug:
         msg: |
-          System: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          System: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
           Kernel: {{ ansible_kernel }}
           Uptime: {{ ansible_uptime_seconds | int // 86400 }} days
           Note: Kernel patches were skipped - manual kernel update and reboot may be needed later

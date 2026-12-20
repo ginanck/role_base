@@ -3,7 +3,7 @@
 // from non-security sources (e.g. chromium). By allowing the release
 // pocket these get automatically pulled in.
 Unattended-Upgrade::Allowed-Origins {
-{% if ansible_distribution == "Ubuntu" %}
+{% if ansible_facts['distribution'] == "Ubuntu" %}
     "${distro_id}:${distro_codename}";
     "${distro_id}:${distro_codename}-security";
     // Extended Security Maintenance; doesn't necessarily exist for
@@ -12,7 +12,7 @@ Unattended-Upgrade::Allowed-Origins {
     // should also install from here by default.
     "${distro_id}ESMApps:${distro_codename}-apps-security";
     "${distro_id}ESM:${distro_codename}-infra-security";
-{% elif ansible_distribution == "Debian" %}
+{% elif ansible_facts['distribution'] == "Debian" %}
     "${distro_id}:${distro_codename}";
     "${distro_id}:${distro_codename}-security";
     // Extended security updates for LTS
