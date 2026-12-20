@@ -1,0 +1,64 @@
+---
+# Declarative group + user management (add/remove, sudo, ssh keys). Idempotent.
+
+- name: Manage groups
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    state: "{{ item.state | default('present') }}"
+    gid: "{{ item.gid | default(omit) }}"
+    system: "{{ item.system | default(false) }}"
+  loop: "{{ base_groups }}"
+  loop_control:
+    label: "{{ item.name }} ({{ item.state | default('present') }})"
+
+- name: Manage users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: "{{ item.state | default('present') }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    groups: "{{ item.groups | default(omit) }}"
+    system: "{{ item.system | default(false) }}"
+    create_home: "{{ item.create_home | default(true) }}"
+    password: "{{ item.password | default(omit) }}"
+  loop: "{{ base_users }}"
+  loop_control:
+    label: "{{ item.name }} ({{ item.state | default('present') }})"
+  no_log: true
+
+- name: Manage sudo rights for present users
+  ansible.builtin.template:
+    src: sudoers.j2
+    dest: "{{ base_users_sudoers_dir }}/{{ item.name }}"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: visudo -cf %s
+  loop: "{{ base_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - item.state | default('present') == 'present'
+    - item.sudo is defined
+    - item.sudo | string | length > 0
+  no_log: true
+
+- name: Remove sudoers drop-ins for removed users
+  ansible.builtin.file:
+    path: "{{ base_users_sudoers_dir }}/{{ item.name }}"
+    state: absent
+  loop: "{{ base_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.state | default('present') == 'absent'
+
+- name: Manage SSH authorized keys for present users
+  ansible.posix.authorized_key:
+    user: "{{ item.0.name }}"
+    key: "{{ item.1 }}"
+    state: present
+  loop: "{{ base_users | subelements('ssh_authorized_keys', skip_missing=true) }}"
+  loop_control:
+    label: "{{ item.0.name }}"
+  when:
+    - item.0.state | default('present') == 'present'
+  no_log: true

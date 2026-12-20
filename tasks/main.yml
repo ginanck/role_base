@@ -50,9 +50,8 @@
 - name: Disable Firewall
   ansible.builtin.include_tasks: firewall.yml
 
-- name: Disable Swap
+- name: Manage swap
   ansible.builtin.include_tasks: swap.yml
-  when: base_swap_disabled
 
 - name: Setup LVM Disk
   ansible.builtin.include_tasks: lvm.yml
@@ -60,3 +59,6 @@
   loop_control:
     loop_var: disk
     label: "{{ disk.pv }}"
+
+- name: Manage users
+  ansible.builtin.include_tasks: users.yml

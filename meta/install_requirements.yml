@@ -16,4 +16,4 @@ collections:
   # https://galaxy.ansible.com/ui/repo/published/ansible/posix/docs/
   # https://github.com/ansible-collections/ansible.posix
   - name: ansible.posix
-    version: 1.5.4
+    version: 2.2.2

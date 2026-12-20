@@ -1,13 +1,68 @@
 ---
+# Swap management. base_swap_enabled: false disables/removes any existing swap;
+# true creates and enables a swapfile of base_swap_size.
 
 - name: Disable swap at runtime
   ansible.builtin.command: swapoff -a
   changed_when: false
+  when: not (base_swap_enabled | bool)
 
-- name: Disable swap permanently (in /etc/fstab)
+- name: Remove swap entries from /etc/fstab (respecting existing ones)
   ansible.builtin.replace:
     path: /etc/fstab
     regexp: '^([^#].*\sswap\s.*)$'
     replace: '# \1'
     backup: true
   register: fstab_swap_disabled
+  when: not (base_swap_enabled | bool)
+
+- name: Remove the managed swapfile
+  ansible.builtin.file:
+    path: "{{ base_swap_file }}"
+    state: absent
+  when: not (base_swap_enabled | bool)
+
+- name: Ensure the swapfile exists
+  ansible.builtin.command:
+    # `dd` (not `fallocate`): fallocate creates a sparse file that mkswap
+    # rejects on some filesystems/distros (older XFS, certain btrfs/zfs
+    # layouts). dd writes real blocks and is portable across Debian/Ubuntu and
+    # RedHat/AlmaLinux/Rocky alike — the mkswap/swapon/fstab tools are the same
+    # in both families; only the resize helper (fallocate vs dd) differs.
+    cmd: "dd if=/dev/zero of={{ base_swap_file }} bs=1M count={{ base_swap_size_mb }}"
+  args:
+    creates: "{{ base_swap_file }}"
+  changed_when: false
+  when: base_swap_enabled | bool
+
+- name: Set restrictive permissions on the swapfile
+  ansible.builtin.file:
+    path: "{{ base_swap_file }}"
+    owner: root
+    group: root
+    mode: '0600'
+  when: base_swap_enabled | bool
+
+- name: Make the swapfile a swap device
+  ansible.builtin.command:
+    cmd: "mkswap {{ base_swap_file }}"
+  register: mkswap_result
+  changed_when: "'swapspace' in mkswap_result.stdout or 'swap' in mkswap_result.stdout"
+  when: base_swap_enabled | bool
+
+- name: Enable the swapfile
+  ansible.builtin.command:
+    cmd: "swapon {{ base_swap_file }}"
+  register: swapon_result
+  failed_when:
+    - swapon_result.rc != 0
+    - "'already' not in (swapon_result.stderr | default(''))"
+  changed_when: swapon_result.rc == 0
+  when: base_swap_enabled | bool
+
+- name: Persist the swapfile in /etc/fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "{{ base_swap_file }} none swap sw 0 0"
+    state: present
+  when: base_swap_enabled | bool

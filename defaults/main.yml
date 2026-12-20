@@ -6,11 +6,21 @@ base_hostname: ""
 base_hostname_configured: true
 
 # CA Certificate Configuration
-base_ca_install_enabled: true
+# Off by default: ca.internal.guru is an internal CA reachable only from the
+# homelab LAN. Opt in per group (Proxmox VMs that need the internal CA).
+base_ca_install_enabled: false
 base_ca_script_url: "http://ca.internal.guru/scripts/install-linux.sh"
 
-base_configure_cloud_init: true
-base_swap_disabled: false
+# Off by default: cloud-init tweaks are Proxmox-template specific. Opt in per
+# group where cloud-init images are used.
+base_configure_cloud_init: false
+
+# Swap. When false, any existing swap is disabled and removed (swapoff, fstab
+# entry commented, swapfile deleted). When true, a swapfile of base_swap_size_mb
+# is created and enabled. Note: Kubernetes and most databases want swap OFF.
+base_swap_enabled: false
+base_swap_file: /swapfile
+base_swap_size_mb: "2048"
 
 # OS Patch Management
 base_apply_os_patches: true
@@ -36,9 +46,12 @@ base_hostname_entries: []
   #   hostname: db01
   #   fqdn: db01.example.com
 
-base_resolv_conf_managed: true
-base_resolv_nameserver_entries:
-  - "172.16.2.21"
+# resolv.conf/DNS is left to DHCP/cloud-init by default (provider-agnostic).
+# Opt in per group and set the nameservers explicitly (e.g. internal Technitium
+# 172.16.2.21 for Proxmox VMs, 8.8.8.8/1.1.1.1 for public VPSes).
+base_resolv_conf_managed: false
+base_resolv_nameserver_entries: []
+  # - "172.16.2.21"
 
 base_resolv_nameserver_search_domains:
   - "."
@@ -46,6 +59,42 @@ base_resolv_nameserver_search_domains:
 base_resolv_nameserver_resolv_options:
   - "edns0"
   - "trust-ad"
+
+
+# Groups (declarative). Each entry:
+#   name    (required) group name
+#   state   present | absent   (absent removes the group)
+#   gid     optional numeric GID
+#   system  system group (default false)
+#
+# Example (put the real list in group_vars/host_vars, not here):
+# base_groups:
+#   - name: devops
+#   - name: docker
+#     system: true
+base_groups: []
+
+# Users (declarative). Each entry:
+#   name                (required) unique username
+#   state               present | absent   (absent removes the user)
+#   shell               login shell (default /bin/bash)
+#   groups              extra groups
+#   sudo                sudoers line; omit = no sudo
+#   system              system account (default false)
+#   create_home         create home dir (default true)
+#   ssh_authorized_keys list of public keys
+#
+# Example (put the real list in group_vars/host_vars, not here):
+# base_users:
+#   - name: gkorkmaz
+#     groups: sudo
+#     sudo: "ALL=(ALL) NOPASSWD:ALL"
+#     ssh_authorized_keys:
+#       - "ssh-ed25519 AAAAC3... gkorkmaz"
+#   - name: olduser
+#     state: absent
+base_users: []
+base_users_sudoers_dir: /etc/sudoers.d
 
 
 base_default_packages:
@@ -65,7 +114,7 @@ base_default_packages:
 base_additional_packages: []
 
 
-base_timezone: "Europe/Helsinki"
+base_timezone: "Etc/UTC"
 base_chrony_keys: []
 base_chrony_config:
   server:
