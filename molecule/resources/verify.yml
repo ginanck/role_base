@@ -1,8 +1,50 @@
 ---
 - name: Verify
   hosts: all
-  gather_facts: false
+  become: true
   tasks:
-    - name: Example assertion
+    # Without the role, chrony uses the servers of the distribution.
+    - name: test_chrony_uses_the_configured_servers
+      ansible.builtin.command: chronyc -N sources
+      register: chrony_sources
+      changed_when: false
+      retries: 10
+      delay: 3
+      until: "'fi.pool.ntp.org' in chrony_sources.stdout"
+
+    - name: Security updates on Debian and Ubuntu
+      when: ansible_facts['os_family'] == 'Debian'
+      block:
+        - name: Ask for the updates that are still pending
+          ansible.builtin.command: unattended-upgrade --dry-run --debug
+          environment:
+            LC_ALL: C
+          register: updates
+          changed_when: false
+
+        - name: test_the_security_repository_is_allowed
+          ansible.builtin.assert:
+            that:
+              - updates.stdout is search('Allowed origins are:')
+              - updates.stdout is not search('Marking not allowed [^\\n]*-security')
+            fail_msg: "{{ updates.stdout_lines | select('search', 'llowed') | list }}"
+
+        - name: test_no_security_update_is_pending
+          ansible.builtin.assert:
+            that: >-
+              updates.stdout is not search('Packages that will be upgraded: \\S')
+            fail_msg: "{{ updates.stdout_lines | select('search', 'will be upgraded') | list }}"
+
+    - name: Read the versions of the outdated package
+      ansible.builtin.command: apt-cache policy openssl
+      register: openssl
+      changed_when: false
+      when: ansible_facts['distribution'] == 'Ubuntu'
+
+    - name: test_the_outdated_package_was_updated
       ansible.builtin.assert:
-        that: true
+        that: >-
+          openssl.stdout | regex_search('Installed: (\\S+)', '\\1')
+          == openssl.stdout | regex_search('Candidate: (\\S+)', '\\1')
+        fail_msg: "{{ openssl.stdout }}"
+      when: ansible_facts['distribution'] == 'Ubuntu'

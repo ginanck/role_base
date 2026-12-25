@@ -1,6 +1,8 @@
 ---
 
 base_chrony_service_name: chrony
+base_chrony_config_path: /etc/chrony/chrony.conf
+base_chrony_keys_path: /etc/chrony/chrony.keys
 
 base_bind_package: "{{ 'bind9-utils' if ansible_facts['distribution'] == 'Ubuntu' or (ansible_facts['distribution'] == 'Debian' and ansible_facts['distribution_major_version'] | int >= 13) else 'bind9utils' }}"
 base_common_packages:

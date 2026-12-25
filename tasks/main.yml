@@ -50,8 +50,10 @@
 - name: Disable Firewall
   ansible.builtin.include_tasks: firewall.yml
 
+# A container shares the swap of its host, which is not ours to change.
 - name: Manage swap
   ansible.builtin.include_tasks: swap.yml
+  when: ansible_facts['virtualization_type'] not in ['container', 'docker']
 
 - name: Setup LVM Disk
   ansible.builtin.include_tasks: lvm.yml
