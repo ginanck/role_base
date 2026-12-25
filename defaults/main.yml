@@ -148,7 +148,7 @@ base_chrony_config:
   local:
     stratum: 10
   authselectmode: require
-  keyfile: /etc/chrony.keys
+  keyfile: "{{ base_chrony_keys_path }}"
   ntsdumpdir: /var/lib/chrony
   leapsecmode: slew
   leapsectz: right/UTC

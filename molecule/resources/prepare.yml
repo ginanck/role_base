@@ -2,4 +2,21 @@
 - name: Prepare
   hosts: all
   become: true
-  roles: []
+  tasks:
+    # A dry run needs python3-apt and tzdata, and hwclock because a container
+    # has no working timedatectl.
+    - name: Install what the image lacks compared with a real server
+      ansible.builtin.apt:
+        name: "{{ ['python3-apt', 'tzdata'] +(['util-linux-extra'] if ansible_facts['distribution_version'] == '24.04' else []) }}"
+        update_cache: true
+      when: ansible_facts['os_family'] == 'Debian'
+
+    # The first version of openssl in a release always has security updates.
+    - name: Install a package with a pending security update
+      ansible.builtin.command: >-
+        apt-get install -y --allow-downgrades
+        openssl/{{ ansible_facts['distribution_release'] }}
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+      changed_when: true
+      when: ansible_facts['distribution'] == 'Ubuntu'

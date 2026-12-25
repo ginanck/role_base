@@ -1,2 +1,9 @@
 ---
 # handlers file for role_base
+
+- name: Restart chrony
+  ansible.builtin.systemd:
+    name: "{{ base_chrony_service_name }}"
+    state: restarted
+    daemon_reload: true
+  when: base_chronyd_binary.stat.exists or not ansible_check_mode

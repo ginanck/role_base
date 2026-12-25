@@ -1,25 +1,25 @@
 ---
 
-- name: Generate /etc/chrony.conf
+- name: Generate the chrony configuration
   ansible.builtin.template:
     src: chrony.conf.j2
-    dest: "/etc/chrony.conf"
+    dest: "{{ base_chrony_config_path }}"
     owner: root
     group: root
     mode: "0644"
     backup: true
-  register: chrony_conf_result
+  notify: Restart chrony
   when: base_chrony_config is defined
 
-- name: Generate /etc/chrony.keys
+- name: Generate the chrony keys
   ansible.builtin.template:
     src: chrony.keys.j2
-    dest: "/etc/chrony.keys"
+    dest: "{{ base_chrony_keys_path }}"
     owner: root
     group: root
-    mode: "0644"
+    mode: "0640"
     backup: true
-  register: chrony_keys_result
+  notify: Restart chrony
   when: base_chrony_keys is defined
 
 - name: Create systemd drop-in directory for chrony (container only)
@@ -36,8 +36,9 @@
     dest: "/etc/systemd/system/{{ base_chrony_service_name }}.service.d/override.conf"
     content: |
       [Service]
+      Type=simple
       ExecStart=
-      ExecStart=/usr/sbin/chronyd -x
+      ExecStart=!/usr/sbin/chronyd -n -x
     owner: root
     group: root
     mode: "0644"
@@ -48,10 +49,18 @@
     daemon_reload: true
   when: ansible_facts['virtualization_type'] in ['container', 'docker']
 
+# A dry run on a new host does not install chrony, so there is no service yet.
+- name: Look for chrony
+  ansible.builtin.stat:
+    path: /usr/sbin/chronyd
+  register: base_chronyd_binary
+
 - name: Start chrony
   ansible.builtin.systemd:
     name: "{{ base_chrony_service_name }}"
     state: started
     enabled: true
     daemon_reload: true
-  when: ansible_facts['virtualization_type'] not in ['container', 'docker']
+  when:
+    - ansible_facts['virtualization_type'] not in ['container', 'docker']
+    - base_chronyd_binary.stat.exists or not ansible_check_mode

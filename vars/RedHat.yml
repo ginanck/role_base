@@ -1,6 +1,8 @@
 ---
 
 base_chrony_service_name: chronyd
+base_chrony_config_path: /etc/chrony.conf
+base_chrony_keys_path: /etc/chrony.keys
 
 base_epel_package: "{{ 'oracle-epel-release-el' + ansible_facts['distribution_major_version'] if ansible_facts['distribution'] == 'OracleLinux' else 'epel-release' }}"
 

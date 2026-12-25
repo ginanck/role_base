@@ -17,7 +17,7 @@ makestep {{ vars }}
 {% endmacro %}
 
 {% macro add_rtcsync(vars) %}
-{% if vars.rtcsync | default('no') == 'yes' %}
+{% if vars %}
 rtcsync
 {% endif %}
 {% endmacro %}

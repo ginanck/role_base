@@ -91,7 +91,7 @@ ansible-galaxy install -r meta/install_requirements.yml
 | [base_chrony_config.authselectmode](defaults/main.yml#L150) | str | `require` |
 | [base_chrony_config.driftfile](defaults/main.yml#L140) | str | `/var/lib/chrony/drift` |
 | [base_chrony_config.hwtimestamp](defaults/main.yml#L143) | str | `*` |
-| [base_chrony_config.keyfile](defaults/main.yml#L151) | str | `/etc/chrony.keys` |
+| [base_chrony_config.keyfile](defaults/main.yml#L151) | str | `{{ base_chrony_keys_path }}` |
 | [base_chrony_config.leapsecmode](defaults/main.yml#L153) | str | `slew` |
 | [base_chrony_config.leapsectz](defaults/main.yml#L154) | str | `right/UTC` |
 | [base_chrony_config.local](defaults/main.yml#L148) | dict |  |
@@ -206,11 +206,12 @@ This role performs the following tasks:
 
 | Task Name | Module | Has Conditions | Line |
 |-----------|--------|----------------|------|
-| [Generate /etc/chrony.conf](tasks/chronyd.yml#L) | ansible.builtin.template | Yes | N/A |
-| [Generate /etc/chrony.keys](tasks/chronyd.yml#L) | ansible.builtin.template | Yes | N/A |
+| [Generate the chrony configuration](tasks/chronyd.yml#L) | ansible.builtin.template | Yes | N/A |
+| [Generate the chrony keys](tasks/chronyd.yml#L) | ansible.builtin.template | Yes | N/A |
 | [Create systemd drop-in directory for chrony (container only)](tasks/chronyd.yml#L) | ansible.builtin.file | Yes | N/A |
 | [Force -x option for chrony in containers (Ubuntu 20.04 workaround)](tasks/chronyd.yml#L) | ansible.builtin.copy | Yes | N/A |
 | [Reload systemd daemon](tasks/chronyd.yml#L) | ansible.builtin.systemd | Yes | N/A |
+| [Look for chrony](tasks/chronyd.yml#L) | ansible.builtin.stat | No | N/A |
 | [Start chrony](tasks/chronyd.yml#L) | ansible.builtin.systemd | Yes | N/A |
 
 
@@ -323,7 +324,7 @@ This role performs the following tasks:
 | [Setup Chrony](tasks/main.yml#L) | ansible.builtin.include_tasks | No | N/A |
 | [Disable Selinux](tasks/main.yml#L) | ansible.builtin.include_tasks | No | N/A |
 | [Disable Firewall](tasks/main.yml#L) | ansible.builtin.include_tasks | No | N/A |
-| [Manage swap](tasks/main.yml#L) | ansible.builtin.include_tasks | No | N/A |
+| [Manage swap](tasks/main.yml#L) | ansible.builtin.include_tasks | Yes | N/A |
 | [Setup LVM Disk](tasks/main.yml#L) | ansible.builtin.include_tasks | No | N/A |
 | [Manage users](tasks/main.yml#L) | ansible.builtin.include_tasks | No | N/A |
 
@@ -402,8 +403,8 @@ This role performs the following tasks:
 | [Install required packages for security updates](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.apt | No | N/A |
 | [Configure unattended-upgrades for security updates only](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.template | No | N/A |
 | [Configure unattended-upgrades automatic updates](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.template | No | N/A |
-| [Enable unattended-upgrades service](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.systemd | No | N/A |
-| [Run dry-run to check available security updates](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.command | No | N/A |
+| [Enable unattended-upgrades service](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.systemd | Yes | N/A |
+| [Look for pending security updates](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.command | No | N/A |
 | [Check if security updates are available](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.set_fact | No | N/A |
 | [Display available security updates](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.debug | Yes | N/A |
 | [Display no security updates message](tasks/patches/security/apt-unattended.yml#L) | ansible.builtin.debug | Yes | N/A |
