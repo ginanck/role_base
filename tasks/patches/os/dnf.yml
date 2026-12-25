@@ -1,11 +1,8 @@
 ---
 # Apply OS patches/updates for RHEL/Rocky/Fedora (dnf) - excluding kernel packages
 
-- name: Update package cache (dnf)
-  ansible.builtin.dnf:
-    update_cache: true
-    disable_gpg_check: "{{ base_disable_gpg_check }}"
-
+# No separate task that only refreshes the cache: Mitogen 0.3.55 fails on it
+# with ansible-core 2.21 (KeyError: 'results').
 - name: Apply all available OS updates excluding kernel (dnf)
   ansible.builtin.dnf:
     name: '*'
