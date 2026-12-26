@@ -437,7 +437,6 @@ This role performs the following tasks:
 
 | Task Name | Module | Has Conditions | Line |
 |-----------|--------|----------------|------|
-| [Update package cache (dnf)](tasks/patches/security/dnf.yml#L) | ansible.builtin.dnf | No | N/A |
 | [Apply security updates only (dnf)](tasks/patches/security/dnf.yml#L) | ansible.builtin.dnf | No | N/A |
 
 
@@ -467,7 +466,6 @@ This role performs the following tasks:
 
 | Task Name | Module | Has Conditions | Line |
 |-----------|--------|----------------|------|
-| [Update package cache (dnf)](tasks/patches/os/dnf.yml#L) | ansible.builtin.dnf | No | N/A |
 | [Apply all available OS updates excluding kernel (dnf)](tasks/patches/os/dnf.yml#L) | ansible.builtin.dnf | No | N/A |
 
 
